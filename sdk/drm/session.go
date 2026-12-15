@@ -43,6 +43,10 @@ const sessionValidityTTL = 4 * time.Hour
 type SessionManager struct {
 	baseDir string
 
+	// markerOnly: only the session-ready marker counts as a session. The hybris backend sets it, because
+	// Apple's Android library creates a 4 KB login database even when nobody is signed in.
+	markerOnly bool
+
 	// webSession supplies the media-user-token (and storefront, when known) the web player handed
 	// to the engine. It stands in for the credential files an old login wrote, so a profile that
 	// only ever signed in on the web still counts as having a session.
@@ -77,6 +81,9 @@ func (s *SessionManager) web() (mut, storefront string) {
 	return fn()
 }
 
+// SetMarkerOnly makes only the session-ready marker count as a session (the hybris backend).
+func (s *SessionManager) SetMarkerOnly(on bool) { s.markerOnly = on }
+
 // HasSession reports whether an Apple account is signed in: the login database
 // (mpl_db/accounts.sqlitedb) has content, or a backend wrote the explicit
 // "session-ready" marker. A web-player token alone is not a session: lossless
@@ -90,7 +97,7 @@ func (s *SessionManager) web() (mut, storefront string) {
 // no session: it is about to be removed and must not be used meanwhile.
 func (s *SessionManager) HasSession() bool {
 	has := false
-	if info, err := os.Stat(filepath.Join(s.baseDir, "mpl_db", "accounts.sqlitedb")); err == nil && info.Size() > 0 {
+	if info, err := os.Stat(filepath.Join(s.baseDir, "mpl_db", "accounts.sqlitedb")); !s.markerOnly && err == nil && info.Size() > 0 {
 		has = true
 	} else if _, err := os.Stat(filepath.Join(s.baseDir, "session-ready")); err == nil {
 		has = true

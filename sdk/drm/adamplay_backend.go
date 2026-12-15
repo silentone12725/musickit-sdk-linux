@@ -65,7 +65,6 @@ import "C"
 import (
 	"context"
 	"encoding/json"
-	"github.com/silentone12725/musickit-sdk-linux/sdk/vlog"
 	"errors"
 	"fmt"
 	"log"
@@ -79,6 +78,8 @@ import (
 	"sync/atomic"
 	"time"
 	"unsafe"
+
+	"github.com/silentone12725/musickit-sdk-linux/sdk/vlog"
 )
 
 // adamplayBackend implements the DRM backend using the native implementation

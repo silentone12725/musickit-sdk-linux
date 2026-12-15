@@ -607,6 +607,7 @@ func NewAPIServer(port int, cfg ServerConfig) *APIServer {
 	}
 	if drmBackend != nil {
 		s.backendName = backendName
+		drmSession.SetMarkerOnly(backendName == "adamplay")
 		slog.Info("DRM backend", "name", backendName)
 		// Deferred: the sign-out replay deletes account files, so it waits for Start to take the session lock.
 		s.dm = drm.NewDRMManagerDeferred(

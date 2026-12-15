@@ -244,3 +244,21 @@ func TestClearSessionKeepsDeviceIdentity(t *testing.T) {
 		}
 	}
 }
+
+func TestMarkerOnlyIgnoresALoginDatabase(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "mpl_db"), 0o700)
+	os.WriteFile(filepath.Join(dir, "mpl_db", "accounts.sqlitedb"), make([]byte, 4096), 0o600)
+	sm := NewSessionManager(dir)
+	if !sm.HasSession() {
+		t.Fatal("the default backend counts a login database with content")
+	}
+	sm.SetMarkerOnly(true)
+	if sm.HasSession() {
+		t.Fatal("the hybris backend's stub login database must not count as a session")
+	}
+	os.WriteFile(filepath.Join(dir, "session-ready"), nil, 0o600)
+	if !sm.HasSession() {
+		t.Fatal("the session-ready marker is a session")
+	}
+}
