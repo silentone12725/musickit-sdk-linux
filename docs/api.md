@@ -18,6 +18,7 @@ Conventions:
 | GET | `/events` | Server-Sent Events channel (see below) | stable |
 | GET | `/tools` | `{"ffmpeg": {"available", "path", "version"}}`: whether ffmpeg was found on `PATH` | evolving |
 | GET | `/metrics` | Internal latency and cache metrics | evolving |
+| GET | `/diagnostics` | Support snapshot: versions, booleans, state names and sizes only (no paths, account or token state) | evolving |
 | GET | `/debug/runtime` | Go runtime stats: goroutines, heap, stack, total alloc, GC count and pause, next GC | evolving |
 | GET | `/debug/pprof/*` | Go pprof; only registered when `MUSICKIT_DEBUG=1` (heap dumps can contain key material) | debug |
 
@@ -33,10 +34,13 @@ Two control events tell a client to resynchronise. `replay.truncated` follows th
 |---|---|---|---|
 | GET | `/drm/status` | — | DRM snapshot (process, manager, authentication, FairPlay, session, recovery state), selected backend, session age and TTL. `available` is `false` when the build has no DRM layer |
 | POST | `/drm/authenticate` | `{"email","password"}` | Start a login (max 4 KB). `202` with the DRM snapshot; `409` while another sign-in is running; `429` with `Retry-After` after repeated failures; `503` when the DRM backend is unavailable |
+| POST | `/drm/authenticate/cancel` | — | End a pending sign-in or verification-code wait; a cancelled re-sign-in does not sign the account out |
 | POST | `/drm/challenge` | `{"reply"}` | Answer a pending 2FA challenge. `200` with the DRM snapshot; `409` if no challenge is pending or the reply is rejected |
 | POST | `/drm/logout` | — | Sign out and keep the device identity; `200` with the DRM snapshot plus `serverSignOut`. If the sign-out must finish in the next process the engine answers, then exits with status 3 so its supervisor can start it again |
 | DELETE | `/drm/session` | — | Same sign-out as `/drm/logout` |
 | POST | `/drm/forget-device` | — | Sign out and also drop the device identity, so the next sign-in is treated as a new device (Apple asks for a verification code) |
+| GET | `/drm/identity` | — | Device identity state (active, presets, saved, lock, limits) and a rotating change token (`Cache-Control: no-store`); `503` without a DRM layer |
+| POST | `/drm/identity/apply`, `save`, `delete`, `export`, `import` | per route | Change the device identity. Each needs the token from `GET /drm/identity` in `X-Adam-Identity-Token` (`403` otherwise); `409` while signed in or a profile is forced; `400` for a bad request or bundle |
 
 ## Playback
 

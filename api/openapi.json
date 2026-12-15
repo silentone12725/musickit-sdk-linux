@@ -2420,6 +2420,184 @@
           }
         }
       }
+    },
+    "/api/v1/diagnostics": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Support snapshot",
+        "description": "Versions, booleans, state names and sizes only: no paths, account or token state, no environment.",
+        "responses": {
+          "200": {
+            "description": "Diagnostics snapshot"
+          }
+        }
+      }
+    },
+    "/api/v1/drm/authenticate/cancel": {
+      "post": {
+        "tags": [
+          "DRM"
+        ],
+        "summary": "Cancel a sign-in in progress",
+        "description": "Ends a pending sign-in or verification-code wait. A cancelled re-sign-in does not sign the account out.",
+        "responses": {
+          "200": {
+            "description": "Cancelled; DRM snapshot"
+          },
+          "503": {
+            "description": "DRM backend unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/drm/identity": {
+      "get": {
+        "tags": [
+          "DRM"
+        ],
+        "summary": "Device identity state",
+        "description": "Active identity, presets, saved identities, whether changes are locked, limits, and a rotating change token (Cache-Control: no-store).",
+        "responses": {
+          "200": {
+            "description": "Identity state"
+          },
+          "503": {
+            "description": "DRM backend unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/drm/identity/apply": {
+      "post": {
+        "tags": [
+          "DRM"
+        ],
+        "summary": "Use a preset or saved identity",
+        "description": "Needs the identity-change token from GET /api/v1/drm/identity in the X-Adam-Identity-Token header.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request or rejected bundle"
+          },
+          "403": {
+            "description": "Token missing or expired"
+          },
+          "409": {
+            "description": "Change locked (signed in, signing in, or a profile is forced)"
+          },
+          "503": {
+            "description": "DRM backend unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/drm/identity/save": {
+      "post": {
+        "tags": [
+          "DRM"
+        ],
+        "summary": "Save the active identity under a label",
+        "description": "Needs the identity-change token from GET /api/v1/drm/identity in the X-Adam-Identity-Token header.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request or rejected bundle"
+          },
+          "403": {
+            "description": "Token missing or expired"
+          },
+          "409": {
+            "description": "Change locked (signed in, signing in, or a profile is forced)"
+          },
+          "503": {
+            "description": "DRM backend unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/drm/identity/delete": {
+      "post": {
+        "tags": [
+          "DRM"
+        ],
+        "summary": "Delete a saved identity",
+        "description": "Needs the identity-change token from GET /api/v1/drm/identity in the X-Adam-Identity-Token header.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request or rejected bundle"
+          },
+          "403": {
+            "description": "Token missing or expired"
+          },
+          "409": {
+            "description": "Change locked (signed in, signing in, or a profile is forced)"
+          },
+          "503": {
+            "description": "DRM backend unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/drm/identity/export": {
+      "post": {
+        "tags": [
+          "DRM"
+        ],
+        "summary": "Export an identity as an encrypted bundle",
+        "description": "Needs the identity-change token from GET /api/v1/drm/identity in the X-Adam-Identity-Token header.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request or rejected bundle"
+          },
+          "403": {
+            "description": "Token missing or expired"
+          },
+          "409": {
+            "description": "Change locked (signed in, signing in, or a profile is forced)"
+          },
+          "503": {
+            "description": "DRM backend unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/drm/identity/import": {
+      "post": {
+        "tags": [
+          "DRM"
+        ],
+        "summary": "Import an identity bundle",
+        "description": "Needs the identity-change token from GET /api/v1/drm/identity in the X-Adam-Identity-Token header.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request or rejected bundle"
+          },
+          "403": {
+            "description": "Token missing or expired"
+          },
+          "409": {
+            "description": "Change locked (signed in, signing in, or a profile is forced)"
+          },
+          "503": {
+            "description": "DRM backend unavailable"
+          }
+        }
+      }
     }
   },
   "components": {

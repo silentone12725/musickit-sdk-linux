@@ -28,7 +28,7 @@ On Windows the DLL needs `libcrypto-3-x64.dll` and `libwinpthread-1.dll` from th
 
 ## Optional: Apple's Android libraries
 
-Nothing from Apple is bundled with this repository. A backend that runs Apple's Android FairPlay libraries (the application's hybris backend, for example) needs them on disk; the built-in Widevine backend does not. `scripts/fetch-fairplay-libs.sh` downloads them from the sources pinned in `drm/fairplay-libs.lock`, refuses any file whose SHA-256 differs, and skips files that are already current:
+Nothing from Apple is bundled with this repository. A backend that runs Apple's Android FairPlay libraries (the hybris backend in `drm-hybris/`, built with `-tags adamplay_backend`) needs them on disk; the built-in Widevine backend does not. `scripts/fetch-fairplay-libs.sh` downloads them from the sources pinned in `drm/fairplay-libs.lock`, refuses any file whose SHA-256 differs, and skips files that are already current:
 
 ```sh
 scripts/fetch-fairplay-libs.sh                    # to ~/.config/musickit-sdk-linux/drm/rootfs/system/lib64

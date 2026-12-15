@@ -21,6 +21,11 @@ make -C drm libdrm_client.so
 # 2. Engine binary with real DRM (CGO + widevine_backend tag)
 scripts/build-engine.sh dist            # → dist/musickit-engine + dist/libdrm_client.so
 
+# Optional: the hybris backend (sign-in + lossless via Apple's Android libraries)
+make -C drm-hybris libdrm_client.so
+scripts/fetch-fairplay-libs.sh
+BACKEND=hybris scripts/build-engine.sh dist
+
 # 3. Run
 cd <dir containing drm/>
 ./dist/musickit-engine --api 20025
