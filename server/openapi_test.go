@@ -10,8 +10,8 @@ import (
 	"testing"
 )
 
-// routeRe matches mux registrations such as mux.HandleFunc("GET /api/v1/status", ...).
-var routeRe = regexp.MustCompile(`mux\.HandleFunc\("([A-Z]+) ([^"]+)"`)
+// routeRe matches route-table registrations such as t.handleFunc("GET /api/v1/status", ...).
+var routeRe = regexp.MustCompile(`\bt\.handleFunc\("([A-Z]+) ([^"]+)"`)
 
 // TestOpenAPICoversEveryRoute fails when a route is registered without being
 // documented in api/openapi.json (or documented but no longer registered), so the

@@ -4,7 +4,7 @@ Work that is queued, in rough priority order.
 
 ## Known issues
 
-1. **Widevine identity in git history.** The identity is no longer in the tree, but earlier commits contain it; rotate it or rewrite history before publishing.
+1. **Widevine identity is committed.** `sdk/aacstream/cdm/identity/` carries the emulator-derived identity (and earlier history contained one). Rotate it or move it out of the tree before making the repository public.
 
 ## Resolved
 
@@ -15,13 +15,13 @@ Work that is queued, in rough priority order.
 - **Stripped open-source ICU libs failing to load** (`__register_atfork`). `drm/build-icu-ndk.sh` now retargets the import to `pthread_atfork` after linking.
 
 - **Architecture tests were no-ops.** `sdk/archtest` still matched the old `engine/...` import paths, so no rule ever ran. It now uses the SDK module path, fails if package discovery returns too few packages, and was verified against a deliberate forbidden import.
-- **OpenAPI coverage.** `api/openapi.json` describes all 69 routes, and `server/openapi_test.go` fails when a registered route is missing from the spec.
+- **OpenAPI coverage.** `api/openapi.json` describes every route, and `server/openapi_test.go` fails when a registered route is missing from the spec.
 - **Documentation accuracy.** `api.md` and `configuration.md` were checked against the handlers (for example `/library/sync` returns 410, VLC routes return 503 when unavailable).
 
 - **DRM client TLS.** Server names are now verified against the certificate (previously only the chain was), and `MUSICKIT_TLS_PINS` enables optional SPKI SHA-256 pinning. No pins ship by default, so Apple certificate rotation cannot break playback.
 - **Hard-coded `HiRes`.** It follows `BackendConfig.DisableHiRes` (`MUSICKIT_DISABLE_HIRES=1`). The account token carries no subscription tier, so hi-res is still assumed available otherwise.
 
-- **Embedded Widevine identity.** Removed from `sdk/aacstream/cdm`; loaded from `MUSICKIT_WIDEVINE_DIR` instead.
+- **Widevine identity loading.** Read from `MUSICKIT_WIDEVINE_DIR`, then the app's `~/.config/adam/adamplay`, then the embedded emulator-derived identity (re-added on purpose; see Known issues).
 
 - **Vendored wrapper licence.** Upstream is MIT; licence texts added under `drm/native/`.
 
@@ -33,8 +33,8 @@ Work that is queued, in rough priority order.
 
 - **The renderer sandbox and Apple's CSP** are left as they were in the Electron app: the AppImage runs without the Chromium sandbox (FUSE mounts break the zygote) and the page's CSP is stripped so it can reach the engine. Both need to be verified against the packaged app before changing.
 - **The app and this SDK share their engine code and are kept in step by hand.** Making the app consume the SDK as a module would remove the duplication.
-- **Last sync with the app (Adam 0761f49, 2026-11-10).** Ported: the DRM manager layer (sign-in failure classes and attempt limiter, one sign-in at a time, full sign-out and forget-device, device identity, web-session tokens) running on this SDK's own Widevine backend, the matching CBCS client/server and key pre-warm, export hardening, HLS/library/disk-cache fixes for Windows, session keep-alive (`POST /playback/{id}/touch`), real stream duration, MV licence fallback, the stricter browser-origin check, the VLC gate and cgo-free build, `appdir`/`vlog`. Kept although the app retired them: the `video`, `video-dl`, `video-dl-info`, `video-raw`, `video-es` routes and the decrypted-MV disk cache.
-- **Not synced: the app's hybris backend** (`AdamplayBackend`, its `libdrm_client.so`, the emulator Widevine identity discovery in `cdm`, `AcquireKey` returning an IV). It loads Apple's Android libraries, which this SDK deliberately does not ship or fetch. Some exported helpers the app deleted as dead code (for example `ampapi.Search`, `vlc.SeekURL`) are also gone from the merged packages; restore them from git history if a consumer needs them.
+- **Last sync with the app (Adam 01991a2, 2026-12-15; previous 0761f49).** Brought over the engine changes since: the route table and its route inventory (`verification/routes`), `GET /diagnostics`, `POST /drm/authenticate/cancel`, the device-identity routes and identity store (export/import bundles), private temp dirs, the stricter loopback certificate, resumable-download and cache fixes, and the many new tests. The hybris backend (`adamplay_backend` tag, `drm-hybris/`) and its device-HLS option are ported too. Earlier sync (0761f49, 2026-11-10): Ported: the DRM manager layer (sign-in failure classes and attempt limiter, one sign-in at a time, full sign-out and forget-device, device identity, web-session tokens) running on this SDK's own Widevine backend, the matching CBCS client/server and key pre-warm, export hardening, HLS/library/disk-cache fixes for Windows, session keep-alive (`POST /playback/{id}/touch`), real stream duration, MV licence fallback, the stricter browser-origin check, the VLC gate and cgo-free build, `appdir`/`vlog`. Kept although the app retired them: the `video`, `video-dl`, `video-dl-info`, `video-raw`, `video-es` routes and the decrypted-MV disk cache.
+- **Hybris backend (optional build).** `-tags adamplay_backend` with `drm-hybris/` signs in and plays lossless through Apple's Android libraries (fetched by `scripts/fetch-fairplay-libs.sh`, never bundled); AAC and music video stay on Widevine. The default build keeps the clean-room backend. The Widevine device identity is the emulator-derived one, read from the config directory (or copied from the app's `adam/adamplay`), never committed. Some exported helpers the app deleted as dead code (for example `ampapi.Search`, `vlc.SeekURL`) are gone from the merged packages; restore them from git history if a consumer needs them.
 - **Large units.** `server.NewAPIServer` (about 290 lines), `server/handlers_playback.go` (about 1,450 lines) and `aacstream.DownloadMVSegmentsStreaming` mix wiring, HTTP and orchestration. Splitting them is a refactor with no behaviour change, so it wants its own tests first.
 - **Error responses are plain text** from most handlers and JSON from a few; unifying them changes the API contract.
 - **The library cache key is stored beside the ciphertext**, so it only guards against accidental disclosure. A real fix means the OS keyring.

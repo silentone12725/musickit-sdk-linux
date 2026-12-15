@@ -125,8 +125,8 @@ func TestInitialStatusIsStoppedNotUnknown(t *testing.T) {
 	if st.Process != ProcessStopped {
 		t.Errorf("an idle, lazily started backend is stopped, got %v", st.Process)
 	}
-	if st.Session != SessionEmpty || st.Authentication != AuthLoggedOut {
-		t.Errorf("no token yet: want empty/logged_out, got %v/%v", st.Session, st.Authentication)
+	if st.Session != SessionEmpty || st.Authentication != AuthSignedOut {
+		t.Errorf("no token yet: want empty/signed_out, got %v/%v", st.Session, st.Authentication)
 	}
 }
 
@@ -140,7 +140,7 @@ func TestWebTokenStartsTheBackendOnlyWhenSignedIn(t *testing.T) {
 	tok.Store(&v)
 	m.NoteWebSession()
 	time.Sleep(50 * time.Millisecond)
-	if stub.starts.Load() != 0 || m.Status().State.Session != SessionEmpty || m.Status().State.Authentication != AuthLoggedOut {
+	if stub.starts.Load() != 0 || m.Status().State.Session != SessionEmpty || m.Status().State.Authentication != AuthSignedOut {
 		t.Fatalf("a web token without a sign-in must not start the backend or report a session: starts=%d state=%+v",
 			stub.starts.Load(), m.Status().State)
 	}
@@ -155,8 +155,8 @@ func TestWebTokenStartsTheBackendOnlyWhenSignedIn(t *testing.T) {
 		t.Fatalf("a signed-in engine must start once the web token appears, starts=%d", stub.starts.Load())
 	}
 	st := m.Status().State
-	if st.Session != SessionValid || st.Authentication != AuthLoggedIn {
-		t.Errorf("want valid/logged_in, got %v/%v", st.Session, st.Authentication)
+	if st.Session != SessionValid || st.Authentication != AuthSignedIn {
+		t.Errorf("want valid/signed_in, got %v/%v", st.Session, st.Authentication)
 	}
 }
 
@@ -211,7 +211,7 @@ func TestAnsweredChallengeIsWithdrawn(t *testing.T) {
 	if _, err := a.Challenge(ctx, AuthChallenge{Type: ChallengeTwoFactor}); err != nil {
 		t.Fatal(err)
 	}
-	if last.Challenge != nil || last.State.Authentication != AuthLoggingIn {
+	if last.Challenge != nil || last.State.Authentication != AuthSigningIn {
 		t.Fatalf("after the reply the snapshot still asks for a code: %+v", last)
 	}
 }
@@ -242,5 +242,23 @@ func TestClearSessionKeepsDeviceIdentity(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, n)); err != nil {
 			t.Errorf("%s must be kept: %v", n, err)
 		}
+	}
+}
+
+func TestMarkerOnlyIgnoresALoginDatabase(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "mpl_db"), 0o700)
+	os.WriteFile(filepath.Join(dir, "mpl_db", "accounts.sqlitedb"), make([]byte, 4096), 0o600)
+	sm := NewSessionManager(dir)
+	if !sm.HasSession() {
+		t.Fatal("the default backend counts a login database with content")
+	}
+	sm.SetMarkerOnly(true)
+	if sm.HasSession() {
+		t.Fatal("the hybris backend's stub login database must not count as a session")
+	}
+	os.WriteFile(filepath.Join(dir, "session-ready"), nil, 0o600)
+	if !sm.HasSession() {
+		t.Fatal("the session-ready marker is a session")
 	}
 }

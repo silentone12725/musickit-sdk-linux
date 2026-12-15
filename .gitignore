@@ -23,3 +23,10 @@ go.work.sum
 /drm/native/
 /drm/hybris-linker/
 /drm/libhybris-core.so
+
+# Hybris backend runtime blobs that are tracked on purpose (drm-hybris/)
+!/drm-hybris/libhybris-core.so
+!/drm-hybris/hybris-linker/q.so
+/drm-hybris/rootfs/
+/drm-hybris/files/
+/drm-hybris/stubs/out/
