@@ -4,7 +4,8 @@ The SDK is three independent parts that you can use separately.
 
 ```
 musickit-sdk-linux/
-├── drm/        C library  libdrm_client.so      FairPlay session, key exchange, decrypt
+├── drm/        C library  libdrm_client.so      clean-room FairPlay session, key exchange, decrypt
+├── drm-hybris/ C library  libdrm_client.so      optional: Apple's Android FairPlay libraries via libhybris
 ├── sdk/        Go module  …/sdk                 reusable libraries (no HTTP server)
 ├── server/     Go module  …/server              HTTP API over the sdk + the engine binary
 ├── examples/   Go module  …/examples            runnable examples
@@ -34,7 +35,7 @@ Flat, one directory per concern. Dependency rules are enforced by `sdk/archtest`
 | `apple` | `media.Provider` implementation for Apple Music (catalog → HLS → pipeline) |
 | `hls` | HLS playlist parsing (master and media), seek helpers |
 | `fairplay` | The only DRM adapter: key acquisition and CBCS decrypt sources for the pipeline |
-| `drm` | DRM manager and backends (state machine, crash recovery, native in-process backend over cgo) |
+| `drm` | DRM manager and backends (state machine, crash recovery, device identity store, in-process backends over cgo: `widevine_backend` and `adamplay_backend`) |
 | `aacstream`, `alacstream` | Segment download, fragment decryption and ALAC helpers used by `fairplay` |
 | `diskcache` | Download-then-serve cache for lossless tracks |
 | `prefetch` | Generation-numbered scheduler that warms upcoming tracks |
@@ -53,7 +54,9 @@ Boundary rules (see `sdk/archtest`): `aacstream` is imported only by `fairplay`;
 
 `server` is an importable package (`NewAPIServer`, `ServerConfig`) plus `cmd/musickit-engine`, a thin `main` that loads `config.yaml`, parses `--api <port>` and starts it. Handlers are grouped by file: `handlers_playback.go`, `handlers_drm.go`, `handlers_catalog.go`, `handlers_recommendations.go`, `handlers_library.go`, `handlers_export.go`, `handlers_vlc.go`, and so on. Cross-cutting pieces: the loopback TLS certificate (`tlslocal.go`), the host/origin guard (`corsPreflightHandler`), the SSE event bus, and the DRM lifecycle watcher.
 
-To add an endpoint: write a handler method on `APIServer`, register it in `NewAPIServer`'s route block, document it in `docs/api.md` and `api/openapi.json`, and add a test next to it (see `handlers_recommendations_test.go` for the pattern: a fake upstream plus `httptest`).
+Every route is registered through the route table (`routes.go`): a `registerXRoutes(t *routeTable)` method per handler file, called from `registerRoutes`, recording each pattern with a class. `verification/routes/*.json` is generated from it (`MUSICKIT_UPDATE_ROUTES=1 go test -run TestRouteInventoryIsCurrent ./server`), and a test rejects any registration outside the table.
+
+To add an endpoint: write a handler method on `APIServer`, register it in that file's `registerXRoutes`, add it to `wiredRoutes` in `route_wiring_test.go`, regenerate the inventory, document it in `docs/api.md` and `api/openapi.json`, and add a test next to it (see `handlers_recommendations_test.go` for the pattern: a fake upstream plus `httptest`).
 
 ## Data flow: playing a lossless track
 

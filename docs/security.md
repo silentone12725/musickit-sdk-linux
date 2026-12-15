@@ -24,14 +24,16 @@ Do not expose the port beyond loopback (reverse proxy, port forward, container p
 ## Secrets
 
 - `<drm dir>/files/` contains the Apple session (`mpl_db`, `MUSIC_TOKEN`). Treat it as a password; keep it out of version control.
+- The hybris backend downloads Apple's Android libraries at run time into `~/.config/musickit-sdk-linux/drm/rootfs/`; they are verified against pinned SHA-256 values and are never committed or redistributed.
+- Device-identity routes (`/drm/identity/*`) need a rotating token from `GET /drm/identity` in `X-Adam-Identity-Token` and refuse changes while signed in.
 - Tokens supplied through `POST /library/token` or `POST /playback` stay in process memory.
 - The encrypted library cache key lives next to the cache, so the encryption guards against accidental disclosure, not against someone who can read the directory; protect `~/.cache/musickit-sdk-linux/`. Keys are created exclusively and never regenerated over an unreadable file.
 - The DRM base directory (`<drm dir>/files/`) is restricted to mode 0700 at start, and the cookie jar inside it is written atomically with mode 0600.
 
 ## Known issues to address before distributing builds
 
-- **Widevine device identity is not shipped.** AAC/MV key requests need `device_private_key` and `device_client_id_blob` in `$MUSICKIT_WIDEVINE_DIR` (default `~/.config/musickit-sdk-linux/widevine`). Without them those requests fail with `ErrNoDeviceIdentity`. Keep the directory mode 0700. Earlier commits of this repository contained a default identity; rotate it before making the repository public.
-- **Vendored wrapper licence.** `drm/native/` derives from an MIT-licensed wrapper (see [NOTICE.md](../NOTICE.md) and `drm/native/LICENSE.wrapper`); keep the licence files with any redistribution. The `zhaarey/wrapper` lineage it was forked from declares no licence.
+- **A Widevine device identity is committed.** `sdk/aacstream/cdm/identity/` holds an emulator-derived device private key and client ID, embedded as the last-resort default. Anyone with the repository has it, so treat it as shared and revocable, not secret; an identity in `$MUSICKIT_WIDEVINE_DIR` always takes precedence (keep that directory mode 0700). Do not make the repository public or distribute builds unless you accept that.
+- **Vendored wrapper licence.** `drm-hybris/native/` derives from an MIT-licensed wrapper (see [NOTICE.md](../NOTICE.md)); keep the licence files with any redistribution. The `zhaarey/wrapper` lineage it was forked from declares no licence.
 - **TLS verification in examples.** `examples/http/client.mjs` disables certificate verification for the loopback connection only; do not copy that into code that talks to other hosts.
 
 ## Reporting

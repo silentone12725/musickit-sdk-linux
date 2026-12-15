@@ -13,7 +13,7 @@ A local engine and HTTP API that gives Linux applications Apple Music playback w
 
 `musickit-sdk-linux` is a Go engine that runs next to your application and talks to Apple Music on its behalf. Your application (a desktop player, a TUI, a script) speaks plain HTTPS/JSON to `127.0.0.1`; the engine handles everything that is hard to do from a UI process:
 
-- **FairPlay DRM** — key exchange and sample decryption, through an in-process DRM client (`drm/`).
+- **FairPlay DRM** — key exchange and sample decryption, through an in-process DRM client. Two backends: the clean-room one (`drm/`, default) and an optional hybris backend (`drm-hybris/`) that signs in and plays lossless through Apple's own Android libraries. AAC and music video always use Widevine.
 - **Streaming** — HLS parsing, segment download, CBCS decryption, ALAC / AAC / Dolby Atmos / music video.
 - **Playback** — optional in-process libvlc output for gapless lossless audio.
 - **Catalog & library** — album, playlist and artist detail, encrypted local library cache, lyrics, metadata, artwork.
@@ -38,6 +38,9 @@ Repository: https://github.com/silentone12725/musickit-sdk-linux
 make -C drm libdrm_client.so
 scripts/build-engine.sh dist
 
+#    Optional: the hybris backend (sign-in and lossless through Apple's Android libraries)
+#    make -C drm-hybris libdrm_client.so && scripts/fetch-fairplay-libs.sh && BACKEND=hybris scripts/build-engine.sh dist
+
 # 2. Run it
 cd <directory containing drm/>   # or set drm-binary-path in config.yaml
 ./dist/musickit-engine --api 20025
@@ -58,7 +61,7 @@ The engine only accepts requests whose `Host` is a loopback address and whose br
 | [docs/architecture.md](docs/architecture.md) | Components, data flow, package map |
 | [docs/api.md](docs/api.md) | Every HTTP endpoint, request and response shapes |
 | [docs/recommendations.md](docs/recommendations.md) | The personalised feed endpoints |
-| [docs/drm.md](docs/drm.md) | The DRM client, FairPlay flow, lease recovery, runtime layout |
+| [docs/drm.md](docs/drm.md) | The two DRM backends, key flow, the Widevine identity, runtime layout |
 | [docs/building.md](docs/building.md) | Prerequisites and build steps |
 | [docs/configuration.md](docs/configuration.md) | `config.yaml`, flags, environment variables, paths |
 | [docs/embedding.md](docs/embedding.md) | Using the engine from your own application (curl, JavaScript, Go) |
@@ -72,17 +75,19 @@ The SDK is deliberately split into parts that can be used, built and replaced in
 
 ```
 musickit-sdk-linux/
-├── drm/        C library (libdrm_client.so): FairPlay session, key exchange, decrypt
+├── drm/        C library (libdrm_client.so): clean-room FairPlay session, key exchange, decrypt
+├── drm-hybris/ Optional hybris backend: runs Apple's Android FairPlay libraries (adamplay_backend tag)
 ├── sdk/        Go module: reusable libraries — media, pipeline, playback, hls, fairplay,
 │               drm, ampapi, library, export, prefetch, vlc, …  (no HTTP server)
 ├── server/     Go module: the HTTP API as an importable package + cmd/musickit-engine
 ├── examples/   Go module: runnable examples (SDK-only Go program, curl and Node clients)
 ├── api/        openapi.json (every route; checked against the server by a test)
+├── verification/routes/  generated route inventory (checked against the server by a test)
 ├── scripts/    build helpers
 └── docs/       documentation
 ```
 
-`sdk` never imports `server`, so you can use the libraries without the engine, or write a different front end. Details in [docs/architecture.md](docs/architecture.md); each part has its own README ([sdk](sdk/README.md), [server](server/README.md), [drm](drm/README.md), [examples](examples/README.md)).
+`sdk` never imports `server`, so you can use the libraries without the engine, or write a different front end. Details in [docs/architecture.md](docs/architecture.md); each part has its own README ([sdk](sdk/README.md), [server](server/README.md), [drm](drm/README.md), [drm-hybris](drm-hybris/README.md), [examples](examples/README.md)).
 
 ## Status
 

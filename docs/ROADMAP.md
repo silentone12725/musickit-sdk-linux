@@ -4,7 +4,7 @@ Work that is queued, in rough priority order.
 
 ## Known issues
 
-1. **Widevine identity in git history.** The identity is no longer in the tree, but earlier commits contain it; rotate it or rewrite history before publishing.
+1. **Widevine identity is committed.** `sdk/aacstream/cdm/identity/` carries the emulator-derived identity (and earlier history contained one). Rotate it or move it out of the tree before making the repository public.
 
 ## Resolved
 
@@ -15,13 +15,13 @@ Work that is queued, in rough priority order.
 - **Stripped open-source ICU libs failing to load** (`__register_atfork`). `drm/build-icu-ndk.sh` now retargets the import to `pthread_atfork` after linking.
 
 - **Architecture tests were no-ops.** `sdk/archtest` still matched the old `engine/...` import paths, so no rule ever ran. It now uses the SDK module path, fails if package discovery returns too few packages, and was verified against a deliberate forbidden import.
-- **OpenAPI coverage.** `api/openapi.json` describes all 69 routes, and `server/openapi_test.go` fails when a registered route is missing from the spec.
+- **OpenAPI coverage.** `api/openapi.json` describes every route, and `server/openapi_test.go` fails when a registered route is missing from the spec.
 - **Documentation accuracy.** `api.md` and `configuration.md` were checked against the handlers (for example `/library/sync` returns 410, VLC routes return 503 when unavailable).
 
 - **DRM client TLS.** Server names are now verified against the certificate (previously only the chain was), and `MUSICKIT_TLS_PINS` enables optional SPKI SHA-256 pinning. No pins ship by default, so Apple certificate rotation cannot break playback.
 - **Hard-coded `HiRes`.** It follows `BackendConfig.DisableHiRes` (`MUSICKIT_DISABLE_HIRES=1`). The account token carries no subscription tier, so hi-res is still assumed available otherwise.
 
-- **Embedded Widevine identity.** Removed from `sdk/aacstream/cdm`; loaded from `MUSICKIT_WIDEVINE_DIR` instead.
+- **Widevine identity loading.** Read from `MUSICKIT_WIDEVINE_DIR`, then the app's `~/.config/adam/adamplay`, then the embedded emulator-derived identity (re-added on purpose; see Known issues).
 
 - **Vendored wrapper licence.** Upstream is MIT; licence texts added under `drm/native/`.
 
