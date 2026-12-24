@@ -1,5 +1,53 @@
 [
   {
+    "method": "PUT",
+    "path": "/api/v1/account/favorite",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/account/library/{kind}/{id}",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/playlists",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/profile",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/rating",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/stations/{id}/next",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/account/suggest-less",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/uploaded-videos/{id}",
+    "class": "json",
+    "mutating": false
+  },
+  {
     "method": "GET",
     "path": "/api/v1/artwork/{id}",
     "class": "stream",
@@ -70,6 +118,18 @@
     "path": "/api/v1/catalog/playlists/{id}",
     "class": "json",
     "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cavern",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/cavern/install",
+    "class": "json",
+    "mutating": true
   },
   {
     "method": "GET",
@@ -158,6 +218,132 @@
   {
     "method": "GET",
     "path": "/api/v1/drm/status",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/eq",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/eq",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/eq/active",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/eq/apply",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/backup",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/eq/backup",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/bands",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/cache",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/devices",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/eq/devices/{key}",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/devices/{key}",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/eq/devices/{key}",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/eq/devices/{key}/alias",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/export",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/eq/import",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/models",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/eq/output",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/eq/output-settings",
+    "class": "json",
+    "mutating": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/response",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eq/targets",
     "class": "json",
     "mutating": false
   },
@@ -276,6 +462,108 @@
     "mutating": false
   },
   {
+    "method": "GET",
+    "path": "/api/v1/pages/album/{id}",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/artist/{id}",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/charts",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/genres",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/history",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/home",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/library",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/library/{kind}",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/music-video/{id}",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/new",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/playlist/{id}",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/radio",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/recommendation/{id}",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/room/{id}",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/search",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/search/landing",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/pages/search/suggestions",
+    "class": "json",
+    "mutating": false
+  },
+  {
     "method": "POST",
     "path": "/api/v1/playback",
     "class": "json",
@@ -372,6 +660,12 @@
     "mutating": false
   },
   {
+    "method": "POST",
+    "path": "/api/v1/radio/play",
+    "class": "vlc",
+    "mutating": true
+  },
+  {
     "method": "GET",
     "path": "/api/v1/recommendations",
     "class": "json",
@@ -388,6 +682,18 @@
     "path": "/api/v1/recommendations/recently-played",
     "class": "json",
     "mutating": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/spatial",
+    "class": "json",
+    "mutating": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/spatial",
+    "class": "json",
+    "mutating": true
   },
   {
     "method": "GET",

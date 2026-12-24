@@ -48,7 +48,7 @@ func sampleRequest(pattern string) *http.Request {
 	if method == "" {
 		method = "GET"
 	}
-	path = strings.NewReplacer("{id}", "abc", "{n}", "3").Replace(path)
+	path = strings.NewReplacer("{id}", "abc", "{n}", "3", "{kind}", "albums").Replace(path)
 	if path == "/fonts/" {
 		path = "/fonts/x.woff2"
 	}

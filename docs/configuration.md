@@ -36,6 +36,8 @@ The remaining keys (folder templates, tagging, conversion, lyrics format) apply 
 | `MUSICKIT_WIDEVINE_DIR` | Directory holding `device_private_key` and `device_client_id_blob` (default `~/.config/musickit-sdk-linux/widevine`). When unset and the default is empty, `~/.config/adam/adamplay` and then the embedded identity are used; when set, nothing else is tried |
 | `MUSICKIT_MV_DIRECT_SEEK=0` | Disable fragment-level MV seeks and always use the FFmpeg seek producer (on by default for H.264 streams) |
 | `MUSICKIT_EXPORT_PICKED` | File listing, one absolute path per line, extra folders exports may write into (for example folders chosen in a native folder dialog). It must be writable only by the host application: the page cannot widen the roots through it |
+| `MUSICKIT_UI_DIR` | Serve this folder of static files at `/ui/`. With `MUSICKIT_API_TOKEN` set, these requests need the token too |
+| `MUSICKIT_AUTOEQ_WARM=0` | Do not download headphone presets in the background |
 | `MUSICKIT_ALLOW_LOCAL_ORIGINS=1` | Accept browser requests from any loopback origin, not only the engine's own port (local web tooling) |
 | `MUSICKIT_ENGINE_DEBUG` | Per-track engine tracing (any non-empty value) |
 | `MUSICKIT_EXPORT_ROOTS` | Colon-separated directories exports may write into (default: the user's home). A request's `outputDir` outside them is refused |

@@ -314,6 +314,23 @@ func WarmCache() {
 	go mvSegmentCache.WarmFromDisk()
 }
 
+// SetSegmentCacheMaxMB caps the audio segment cache (the "prewarmLimitMB" setting); 0 or less restores the default.
+func SetSegmentCacheMaxMB(mb int64) {
+	n := CacheMaxBytes
+	if mb > 0 {
+		n = mb << 20
+	}
+	segmentCache.maxBytes.Store(n)
+	segmentCache.evictIfNeeded()
+}
+
+// SegmentCacheStats returns what the audio segment cache holds and its limit, in bytes.
+func SegmentCacheStats() (size, limit int64) {
+	segmentCache.mu.Lock()
+	defer segmentCache.mu.Unlock()
+	return segmentCache.totalSz, segmentCache.maxBytes.Load()
+}
+
 // ── MV video segment cache ────────────────────────────────────────────────────
 
 // GetCachedMVSegment returns a cached MV video segment, or (nil, false).

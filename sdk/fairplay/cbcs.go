@@ -735,6 +735,9 @@ func (s *cbcsSkipSource) streamAttemptSkip(ctx context.Context, w io.Writer) err
 	if err != nil {
 		return fmt.Errorf("cbcs seek: transform init: %w", err)
 	}
+	// Refuse noise: a key context that decrypts "successfully" to the wrong bytes
+	// must fail the fragment, not reach the cache.
+	frameCheck := alacstream.WithFrameCheck(alacstream.InitChannelCount(init))
 	if err := alacstream.SanitizeInit(init); err != nil {
 		log.Printf("cbcs seek: warning: sanitize init: %v", err)
 	}
@@ -782,7 +785,7 @@ func (s *cbcsSkipSource) streamAttemptSkip(ctx context.Context, w io.Writer) err
 		mdatBackup := make([]byte, len(frag.Mdat.Data))
 		copy(mdatBackup, frag.Mdat.Data)
 
-		if err := alacstream.DecryptFragment(frag, tracks, dc.rw); err != nil {
+		if err := alacstream.DecryptFragment(frag, tracks, dc.rw, frameCheck); err != nil {
 			log.Printf("cbcs seek: decrypt fragment %d failed (%v), reconnecting DRM socket…", i, err)
 			alacstream.Close(dc.conn)
 
@@ -804,7 +807,7 @@ func (s *cbcsSkipSource) streamAttemptSkip(ctx context.Context, w io.Writer) err
 				return fmt.Errorf("cbcs seek: key after reconnect %d: %w", i, err)
 			}
 
-			if err2 := alacstream.DecryptFragment(frag, tracks, dc.rw); err2 != nil {
+			if err2 := alacstream.DecryptFragment(frag, tracks, dc.rw, frameCheck); err2 != nil {
 				return fmt.Errorf("cbcs seek: decrypt fragment %d after reconnect: %w", i, err2)
 			}
 			log.Printf("cbcs seek: fragment %d decrypted after reconnect", i)
@@ -875,6 +878,9 @@ func (s *cbcsSource) streamAttempt(ctx context.Context, w io.Writer) error {
 	if err != nil {
 		return fmt.Errorf("cbcs: transform init: %w", err)
 	}
+	// Refuse noise: a key context that decrypts "successfully" to the wrong bytes
+	// must fail the fragment, not reach the cache.
+	frameCheck := alacstream.WithFrameCheck(alacstream.InitChannelCount(init))
 	if err := alacstream.SanitizeInit(init); err != nil {
 		log.Printf("cbcs: warning: sanitize init: %v", err)
 	}
@@ -917,7 +923,7 @@ func (s *cbcsSource) streamAttempt(ctx context.Context, w io.Writer) error {
 		mdatBackup := make([]byte, len(frag.Mdat.Data))
 		copy(mdatBackup, frag.Mdat.Data)
 
-		if err := alacstream.DecryptFragment(frag, tracks, dc.rw); err != nil {
+		if err := alacstream.DecryptFragment(frag, tracks, dc.rw, frameCheck); err != nil {
 			log.Printf("cbcs: decrypt fragment %d failed (%v), reconnecting DRM socket…", i, err)
 			alacstream.Close(dc.conn)
 
@@ -945,7 +951,7 @@ func (s *cbcsSource) streamAttempt(ctx context.Context, w io.Writer) error {
 			}
 			armedKey = reconnKey
 
-			if err2 := alacstream.DecryptFragment(frag, tracks, dc.rw); err2 != nil {
+			if err2 := alacstream.DecryptFragment(frag, tracks, dc.rw, frameCheck); err2 != nil {
 				return fmt.Errorf("cbcs: decrypt fragment %d after reconnect: %w", i, err2)
 			}
 			log.Printf("cbcs: fragment %d decrypted after reconnect", i)

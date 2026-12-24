@@ -115,15 +115,15 @@ func (b *mockBackend) GetAccount(ctx context.Context) (drm.AccountInfo, error) {
 	return info, err
 }
 
-func (b *mockBackend) GetProgressiveMVURL(_ context.Context, _ uint64) (string, string, error) {
-	return "", "", errors.New("mock: GetProgressiveMVURL not implemented")
-}
-
 func (b *mockBackend) DialCBCS(ctx context.Context) (net.Conn, error) {
 	return nil, errors.New("mock: DialCBCS not implemented")
 }
 
-func (b *mockBackend) DecryptItunSamples(_ context.Context, _ uint64, _ [][]byte) ([][]byte, error) {
+func (b *mockBackend) GetProgressiveMVURL(context.Context, uint64) (string, string, error) {
+	return "", "", errors.New("mock: GetProgressiveMVURL not implemented")
+}
+
+func (b *mockBackend) DecryptItunSamples(context.Context, uint64, [][]byte) ([][]byte, error) {
 	return nil, errors.New("mock: DecryptItunSamples not implemented")
 }
 

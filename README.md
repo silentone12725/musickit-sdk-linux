@@ -22,16 +22,33 @@ A local engine and HTTP API that gives Linux applications Apple Music playback w
 - **Export** — queue-based track export with tagging.
 - **Events** — a Server-Sent Events channel for DRM state, playback and export progress.
 
-## Get the code
+## Quick start
+
+With Go 1.26 or newer, one command gives a running engine and a web page to search with (no C libraries, no DRM build):
 
 ```sh
-git clone https://github.com/silentone12725/musickit-sdk-linux.git
-cd musickit-sdk-linux
+git clone https://github.com/silentone12725/musickit-sdk-linux.git && cd musickit-sdk-linux
+CGO_ENABLED=0 MUSICKIT_UI_DIR=examples/web-ui go run ./server/cmd/musickit-engine --api 20025
 ```
 
-Repository: https://github.com/silentone12725/musickit-sdk-linux
+Open <https://127.0.0.1:20025/ui/> and accept the self-signed certificate once. Browsing and search work without signing in; playback and your library need a sign-in (see [docs/api.md](docs/api.md#a-ui-of-your-own)). Point `MUSICKIT_UI_DIR` at your own folder to use your own UI.
 
-## Quick start
+## What you get
+
+| Area | Endpoints under `/api/v1` |
+|---|---|
+| Ready-made pages (home, new, radio, charts, search, album, artist, playlist, library, history) | `/pages/*` |
+| Account actions (favourite, suggest less, delete, playlists, station queue) | `/account/*` |
+| Playback: AAC, ALAC, Atmos, music video, live radio | `/playback`, `/radio/play` |
+| Playing on the engine's own sound card (needs libvlc) | `/vlc/*` |
+| Sign-in with 2FA (needs a DRM build) | `/drm/*` |
+| Lyrics, artwork, metadata | `/lyrics/{id}` and friends |
+| Export, cache control, headphone EQ, spatial audio | `/export`, `/cache/*`, `/eq*`, `/spatial` |
+| Progress and state as server-sent events | `/events` |
+
+Pages share one shape, `{title, sections: [{title, kind, items: [...]}]}`, so one renderer draws every screen.
+
+## Full build (lossless, sign-in, the engine's own player)
 
 ```sh
 # 1. Build the DRM client library and the engine (see docs/building.md; Windows is covered there too)
@@ -54,6 +71,31 @@ curl -sk https://127.0.0.1:20025/api/v1/capabilities
 
 The engine only accepts requests whose `Host` is a loopback address and whose browser `Origin`, if any, is `https://music.apple.com` or a loopback origin on the engine's own port (`MUSICKIT_ALLOW_LOCAL_ORIGINS=1` allows any loopback port). See [docs/security.md](docs/security.md).
 
+## Requirements
+
+- Go 1.26+. Linux x86_64 is what is used; see [docs/building.md](docs/building.md) for Windows.
+- For the full build: gcc, make, OpenSSL development files and libvlc.
+- `ffmpeg` for music video, export and some Atmos paths.
+- Lossless and Atmos need a DRM build. With the hybris backend, `scripts/fetch-fairplay-libs.sh` downloads Apple's Android libraries, which are not in this repository.
+- AAC and music video use a Widevine device identity; see [docs/drm.md](docs/drm.md).
+- An active Apple Music subscription.
+
+## Settings
+
+The ones a UI developer needs; the full list is in [docs/configuration.md](docs/configuration.md).
+
+| Variable | Effect |
+|---|---|
+| `MUSICKIT_UI_DIR` | Serve this folder at `/ui/` |
+| `MUSICKIT_ALLOW_LOCAL_ORIGINS=1` | Let a UI on another loopback port (a dev server) call the API |
+| `MUSICKIT_API_TOKEN` | Require this token on requests |
+| `MUSICKIT_AUTOEQ_WARM=0` | Do not download headphone presets in the background |
+| `MUSICKIT_EXPORT_ROOTS` | Folders exports may write into |
+
+## Security
+
+The API listens on loopback only, over TLS with a certificate made at start. It has no login of its own unless `MUSICKIT_API_TOKEN` is set. It refuses non-loopback `Host` headers and foreign browser origins. Do not expose it to a network. See [docs/security.md](docs/security.md).
+
 ## Documentation
 
 | Document | Contents |
@@ -64,6 +106,7 @@ The engine only accepts requests whose `Host` is a loopback address and whose br
 | [docs/drm.md](docs/drm.md) | The two DRM backends, key flow, the Widevine identity, runtime layout |
 | [docs/building.md](docs/building.md) | Prerequisites and build steps |
 | [docs/configuration.md](docs/configuration.md) | `config.yaml`, flags, environment variables, paths |
+| [docs/FINDINGS.md](docs/FINDINGS.md) | How Apple Music behaves, learned while building a client |
 | [docs/embedding.md](docs/embedding.md) | Using the engine from your own application (curl, JavaScript, Go) |
 | [docs/security.md](docs/security.md) | Threat model, hardening, known issues |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Known issues and planned work |
@@ -78,7 +121,7 @@ musickit-sdk-linux/
 ├── drm/        C library (libdrm_client.so): clean-room FairPlay session, key exchange, decrypt
 ├── drm-hybris/ Optional hybris backend: runs Apple's Android FairPlay libraries (adamplay_backend tag)
 ├── sdk/        Go module: reusable libraries — media, pipeline, playback, hls, fairplay,
-│               drm, ampapi, library, export, prefetch, vlc, …  (no HTTP server)
+│               drm, ampapi, pages, library, export, prefetch, vlc, …  (no HTTP server)
 ├── server/     Go module: the HTTP API as an importable package + cmd/musickit-engine
 ├── examples/   Go module: runnable examples (SDK-only Go program, curl and Node clients)
 ├── api/        openapi.json (every route; checked against the server by a test)
@@ -89,7 +132,9 @@ musickit-sdk-linux/
 
 `sdk` never imports `server`, so you can use the libraries without the engine, or write a different front end. Details in [docs/architecture.md](docs/architecture.md); each part has its own README ([sdk](sdk/README.md), [server](server/README.md), [drm](drm/README.md), [drm-hybris](drm-hybris/README.md), [examples](examples/README.md)).
 
-## Status
+## What is and is not tested
+
+`go test ./...` in `sdk`, `server` and `examples` runs offline against fakes and recorded responses. The `/pages` and `/account` endpoints and the web-ui example are new: they have not been run against Apple. Windows is untested for them.
 
 Linux x86_64. ALAC/AAC playback and the DRM client are in daily use. Music-video playback and some endpoints are still evolving; each endpoint's stability is noted in [docs/api.md](docs/api.md).
 

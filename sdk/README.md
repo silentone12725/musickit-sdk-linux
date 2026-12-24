@@ -15,4 +15,4 @@ go test ./archtest       # boundaries only
 
 Packages that use cgo: `drm` (build tag `widevine_backend` links `drm/libdrm_client.so`; build tag `adamplay_backend` links `drm-hybris/libdrm_client.so`) and `vlc` (libvlc).
 
-Good entry points: `ampapi` (catalog and personalised feeds), `hls` (playlist parsing), `media` + `pipeline` + `playback` (the provider/stream model), `library` (encrypted local cache).
+Good entry points: `ampapi` (catalog and personalised feeds), `pages` (Apple's responses as ready-made UI pages), `hls` (playlist parsing), `media` + `pipeline` + `playback` (the provider/stream model), `library` (encrypted local cache).

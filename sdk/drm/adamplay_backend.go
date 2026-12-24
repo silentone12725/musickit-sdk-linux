@@ -147,6 +147,18 @@ func (b *adamplayBackend) enter(gen uint64) (leave func(), err error) {
 	return b.leave, nil
 }
 
+// enterInit counts a FairPlay initialisation as a call inside the library, so Stop waits for it before drm_shutdown.
+// Unlike enter it works while the backend is still starting; it refuses once a stop has begun since epoch was read.
+func (b *adamplayBackend) enterInit(epoch uint64) (leave func(), ok bool) {
+	b.st.Lock()
+	defer b.st.Unlock()
+	if b.stopEpoch.Load() != epoch {
+		return nil, false
+	}
+	b.active++
+	return b.leave, true
+}
+
 func (b *adamplayBackend) leave() {
 	b.st.Lock()
 	b.active--
@@ -378,6 +390,12 @@ func (b *adamplayBackend) runHybrisInit(baseDir, lib64Dir, hybrisLinkerDir strin
 		return setupError("the FairPlay libraries are not installed (looked in %s); restart Adam to download them, or run scripts/fetch-fairplay-libs.sh", lib64Dir)
 	}
 
+	leave, ok := b.enterInit(epoch)
+	if !ok {
+		return errBackendStopped
+	}
+	defer leave()
+
 	cLinker := C.CString(hybrisLinkerDir)
 	cLib64 := C.CString(lib64Dir)
 	hiRet := C.hybris_backend_init(cLinker, cLib64, nil)
@@ -580,6 +598,11 @@ func (b *adamplayBackend) RetryFairPlay(mut string) {
 		log.Printf("[drm] RetryFairPlay: wrote web MUT to MUSIC_TOKEN (%d bytes)", len(mut))
 	}
 	lib64Dir := filepath.Join(filepath.Dir(baseDir), "rootfs", "system", "lib64")
+	leave, ok := b.enterInit(epoch)
+	if !ok {
+		return
+	}
+	defer leave()
 	cBase := C.CString(baseDir)
 	cLib64 := C.CString(lib64Dir)
 	cDevice := deviceInfoCString(baseDir)

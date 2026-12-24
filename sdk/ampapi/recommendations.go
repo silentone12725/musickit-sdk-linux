@@ -1,6 +1,7 @@
 package ampapi
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -77,15 +78,6 @@ func GetRecommendations(ctx context.Context, kind RecommendationKind, token, use
 		return nil, fmt.Errorf("a Music-User-Token is required for personalised feeds")
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, AMPBaseURL+path, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Authorization", "Bearer "+token)
-	req.Header.Set("Music-User-Token", userToken)
-	req.Header.Set("User-Agent", userAgent)
-	req.Header.Set("Origin", "https://music.apple.com")
-
 	q := url.Values{}
 	if opt.Language != "" {
 		q.Set("l", opt.Language)
@@ -99,19 +91,46 @@ func GetRecommendations(ctx context.Context, kind RecommendationKind, token, use
 	if opt.Types != "" {
 		q.Set("types", opt.Types)
 	}
-	req.URL.RawQuery = q.Encode()
+	return Do(ctx, http.MethodGet, path+"?"+q.Encode(), nil, token, userToken)
+}
+
+// maxAPIBytes bounds one API response; editorial groupings are the largest.
+const maxAPIBytes = 32 << 20
+
+// Do sends one request to the Apple Music API as the web player does. path
+// starts with /v1/ and may carry a query, whose values the caller has validated
+// or escaped. userToken is sent when not empty. A status outside 2xx is a
+// *StatusError.
+func Do(ctx context.Context, method, path string, body []byte, token, userToken string) (json.RawMessage, error) {
+	var rd io.Reader
+	if body != nil {
+		rd = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, AMPBaseURL+path, rd)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	if userToken != "" {
+		req.Header.Set("Music-User-Token", userToken)
+	}
+	req.Header.Set("User-Agent", userAgent)
+	req.Header.Set("Origin", "https://music.apple.com")
+	if method != http.MethodGet {
+		req.Header.Set("Content-Type", "application/json")
+	}
 
 	resp, err := apiClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	out, err := io.ReadAll(io.LimitReader(resp.Body, maxAPIBytes))
 	if err != nil {
 		return nil, err
 	}
-	if resp.StatusCode != http.StatusOK {
-		return nil, &StatusError{Status: resp.StatusCode, Body: body}
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		return nil, &StatusError{Status: resp.StatusCode, Body: out}
 	}
-	return json.RawMessage(body), nil
+	return json.RawMessage(out), nil
 }
