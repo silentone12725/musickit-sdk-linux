@@ -5,6 +5,7 @@ package server
 // asks Apple for what the web player asks for and returns the assembled page.
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -124,7 +125,17 @@ func query(kv ...string) url.Values {
 
 // appleGet fetches and decodes path. user adds the listener's token.
 func (s *APIServer) appleGet(r *http.Request, path string, q url.Values, user string) (any, error) {
-	body, err := ampapi.Do(r.Context(), http.MethodGet, path+"?"+q.Encode(), nil, s.ensureToken(), user)
+	ask := func(user string) (json.RawMessage, error) {
+		return ampapi.Do(r.Context(), http.MethodGet, path+"?"+q.Encode(), nil, s.ensureToken(), user)
+	}
+	body, err := ask(user)
+	// A refused account token is renewed and the request asked once more.
+	var se *ampapi.StatusError
+	if errors.As(err, &se) && (se.Status == http.StatusUnauthorized || se.Status == http.StatusForbidden) {
+		if next := s.renewedUserToken(user); next != "" {
+			body, err = ask(next)
+		}
+	}
 	if err != nil {
 		return nil, err
 	}

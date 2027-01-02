@@ -133,6 +133,25 @@ char *drm_posix_path(const char *win) {
     return r;
 }
 
+/* Lookups of a device playlist in flight. The lookup is optional (the catalog playlist stands in when it fails), so a
+ * "More than one device..." question raised during one is answered "Not Now" without showing it. */
+static int g_playlist_lookups;
+/* The question can arrive after the refused lookup has already returned, so it counts for a little longer. */
+#define LOOKUP_ECHO_SECONDS 10
+static time_t g_playlist_lookup_ended;
+
+static time_t monotonic_seconds(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec;
+}
+
+static int after_playlist_lookup(void) {
+    if (__atomic_load_n(&g_playlist_lookups, __ATOMIC_SEQ_CST) > 0) return 1;
+    const time_t ended = __atomic_load_n(&g_playlist_lookup_ended, __ATOMIC_SEQ_CST);
+    return ended != 0 && monotonic_seconds() - ended <= LOOKUP_ECHO_SECONDS;
+}
+
 static void __attribute__((sysv_abi)) dialogHandler(int64_t j, struct shared_ptr *protoDialogPtr,
                           struct shared_ptr *respHandler) {
     const char *const title = std_string_data(
@@ -236,6 +255,38 @@ static void __attribute__((sysv_abi)) dialogHandler(int64_t j, struct shared_ptr
             std_string_data(_ZNK17storeservicescore14ProtocolButton5titleEv(picked->obj)));
         _ZN17storeservicescore22ProtocolDialogResponse17setSelectedButtonERKNSt6__ndk110shared_ptrINS_14ProtocolButtonEEE(
             diagResp.obj, picked);
+    } else if (btn_count >= 1 && title && strstr(title, "More than one device") &&
+               after_playlist_lookup() &&
+               strcmp(std_string_data(_ZNK17storeservicescore14ProtocolButton5titleEv(
+                          ((struct shared_ptr *)butVec->begin)->obj)), "Not Now") == 0) {
+        fprintf(stderr, "[.] dialogHandler: playlist lookup, answering 'Not Now' unseen\n");
+        _ZN17storeservicescore22ProtocolDialogResponse17setSelectedButtonERKNSt6__ndk110shared_ptrINS_14ProtocolButtonEEE(
+            diagResp.obj, (struct shared_ptr *)butVec->begin);
+    } else if (g_drm_auth_cb && btn_count >= 2 && title && *title) {
+        /* A choice outside sign-in ("More than one device is trying to play music."): the host shows Apple's own words
+         * and buttons. Selecting a button makes the library run the action Apple attached to it. A host that does not
+         * answer (one that does not know this request, or nobody there) leaves the first button, as before. */
+        char ask[1024];
+        size_t pos = 0;
+        const char *parts[2] = {title, dialog_text ? dialog_text : ""};
+        pos += (size_t)snprintf(ask, sizeof(ask), "notice:");
+        for (int k = 0; k < 2 && pos < sizeof(ask); k++) {
+            size_t from = pos;
+            pos += (size_t)snprintf(ask + pos, sizeof(ask) - pos, "%s\n", parts[k]);
+            /* One line each: the newline ends the field. */
+            for (size_t i = from; i + 1 < pos && i < sizeof(ask) - 1; i++)
+                if (ask[i] == '\n') ask[i] = ' ';
+        }
+        for (struct shared_ptr *b = butVec->begin; b != butVec->end && pos < sizeof(ask); ++b) {
+            const char *bt = std_string_data(_ZNK17storeservicescore14ProtocolButton5titleEv(b->obj));
+            fprintf(stderr, "[.] dialogHandler: button '%s'\n", bt ? bt : "");
+            pos += (size_t)snprintf(ask + pos, sizeof(ask) - pos, "%s\n", bt ? bt : "");
+        }
+        char choice[8] = {0};
+        g_drm_auth_cb(ask, choice, sizeof(choice), g_drm_auth_ud);
+        if (choice[0] >= '0' && choice[0] <= '9' && choice[0] - '0' < btn_count) chosen_idx = choice[0] - '0';
+        _ZN17storeservicescore22ProtocolDialogResponse17setSelectedButtonERKNSt6__ndk110shared_ptrINS_14ProtocolButtonEEE(
+            diagResp.obj, (struct shared_ptr *)butVec->begin + chosen_idx);
     } else {
         // Auto-dismiss: select the first button ("Not Now" for concurrent-stream dialogs, etc.).
         // Without a selected button handleProtocolDialogResponse dereferences NULL → SIGSEGV.
@@ -902,12 +953,13 @@ int offline_available() {
 
 /* out_key: if non-NULL, receives a strdup'd downloadKey from the lease PlaybackAsset
  * (caller must free). NULL on failure or if the asset carries no downloadKey. */
-const char* get_m3u8_method_play(uint8_t leaseMgr[16], unsigned long adam, char **out_key) {
+static const char *request_asset_url(uint8_t leaseMgr[16], unsigned long adam, char **out_key) {
     if (out_key) *out_key = NULL;
     union std_string HLS = new_std_string_short_mode("HLS");
     struct std_vector HLSParam = new_std_vector(&HLS);
     static uint8_t z0 = 0;
     struct shared_ptr ptr_result;
+    fprintf(stderr, "[lease] requestAsset adam=%lu flavor=HLS flag=%d (device playlist lookup)\n", adam, z0);
     _ZN22SVPlaybackLeaseManager12requestAssetERKmRKNSt6__ndk16vectorINS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEENS7_IS9_EEEERKb(
         &ptr_result, leaseMgr, &adam, &HLSParam, &z0
     );
@@ -958,4 +1010,12 @@ const char* get_m3u8_method_play(uint8_t leaseMgr[16], unsigned long adam, char 
     } else {
         return NULL;
     }
+}
+
+const char *get_m3u8_method_play(uint8_t leaseMgr[16], unsigned long adam, char **out_key) {
+    __atomic_add_fetch(&g_playlist_lookups, 1, __ATOMIC_SEQ_CST);
+    const char *url = request_asset_url(leaseMgr, adam, out_key);
+    __atomic_store_n(&g_playlist_lookup_ended, monotonic_seconds(), __ATOMIC_SEQ_CST);
+    __atomic_sub_fetch(&g_playlist_lookups, 1, __ATOMIC_SEQ_CST);
+    return url;
 }

@@ -109,7 +109,11 @@ type DRMManager struct {
 	// emitMu is held from snapshot copy to sink so events reach clients in the
 	// order the state changed; copying under mu but emitting after unlocking
 	// let two goroutines deliver an older snapshot after a newer one.
-	emitMu       sync.Mutex
+	emitMu sync.Mutex
+	// refreshMu makes callers that arrive together share one token renewal; it also guards the two fields below.
+	refreshMu    sync.Mutex
+	refreshedAt  time.Time
+	refreshOK    bool
 	lastStart    atomic.Int64 // UnixNano of the last successful backend start
 	shutdownCtx  context.Context
 	shutdownStop context.CancelFunc
@@ -247,6 +251,35 @@ func (m *DRMManager) GetAccount(ctx context.Context) (AccountInfo, error) {
 		m.session.RecordSuccess()
 	}
 	return info, err
+}
+
+// tokenRefresher is a backend that can fetch the account's tokens again without signing in.
+type tokenRefresher interface{ RefreshTokens() error }
+
+// RefreshTokens renews the account's tokens through the running backend, after Apple refused the saved one. The result
+// stands for a minute. It never starts the backend and never signs in.
+func (m *DRMManager) RefreshTokens() bool {
+	m.refreshMu.Lock()
+	defer m.refreshMu.Unlock()
+	m.gateMu.Lock()
+	signingOut := m.gate == gateSigningOut
+	m.gateMu.Unlock()
+	if signingOut || m.session.hasPending() || !m.backend.Running() {
+		return false
+	}
+	if !m.refreshedAt.IsZero() && time.Since(m.refreshedAt) < time.Minute {
+		return m.refreshOK
+	}
+	b, ok := m.backend.(tokenRefresher)
+	if !ok {
+		return false
+	}
+	err := b.RefreshTokens()
+	if err != nil {
+		slog.Warn("drm: token renewal", "err", err)
+	}
+	m.refreshedAt, m.refreshOK = time.Now(), err == nil
+	return m.refreshOK
 }
 
 // SetWebSession wires in the media-user-token the web player gives the engine. With it, a profile that

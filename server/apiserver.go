@@ -1047,6 +1047,24 @@ func (s *APIServer) mediaUserToken() string {
 	return ""
 }
 
+// renewedUserToken is a newer account token after Apple refused this one: the saved one if it has already changed, else
+// the FairPlay session is asked to renew it. Empty for a token the web player supplied: only it can renew that.
+func (s *APIServer) renewedUserToken(refused string) string {
+	if web, _ := s.webSessionTokens(); refused == "" || web != "" {
+		return ""
+	}
+	newer := func() string {
+		if t := s.mediaUserToken(); t != refused {
+			return t
+		}
+		return ""
+	}
+	if t := newer(); t != "" || s.dm == nil || !s.dm.RefreshTokens() {
+		return t
+	}
+	return newer()
+}
+
 // storefront returns the storefront identifier from the DRM session file.
 // The raw session value is normalized (strips the platform/content-class suffix
 // the wrapper appends, e.g. "143467-2,31" → "143467").

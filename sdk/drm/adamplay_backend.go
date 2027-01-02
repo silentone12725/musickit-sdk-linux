@@ -55,6 +55,7 @@ const char *hybris_last_error(void);
 void *hybris_open_kd_ctx_from_uri(const char *adam, const char *uri, unsigned *epoch);
 int  hybris_backend_decrypt(void *ctx, unsigned epoch, uint8_t *data, uint32_t len);
 char *hybris_get_hls_url(const char *adam);
+int  hybris_refresh_tokens(void);
 
 // ── CGO bridge function pointers ────────────────────────────────────────────
 extern void adamplayBridgeAuth(char *ctype, char *buf, int size, void *ud);
@@ -680,6 +681,21 @@ func (b *adamplayBackend) GetM3U8(ctx context.Context, adamID uint64) (string, e
 	defer C.free(unsafe.Pointer(cURL))
 
 	return C.GoString(cURL), nil
+}
+
+// RefreshTokens fetches the account's tokens again from the signed-in session and rewrites MUSIC_TOKEN, without
+// signing in. The old file is kept when Apple gives none.
+func (b *adamplayBackend) RefreshTokens() error {
+	// Registered like any call into the library, so a stop or sign-out waits for it.
+	leave, err := b.enter(0)
+	if err != nil {
+		return err
+	}
+	defer leave()
+	if C.hybris_refresh_tokens() != 0 {
+		return errors.New("Apple gave no new token")
+	}
+	return nil
 }
 
 // SetAccountFallback registers the source GetAccount uses when there are no credential files.
