@@ -24,7 +24,7 @@ func (s *APIServer) handleMetadata(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	tok := s.token()
+	tok := s.ensureToken()
 
 	type Meta struct {
 		ID               string       `json:"id"`
@@ -103,7 +103,7 @@ func (s *APIServer) handleArtwork(w http.ResponseWriter, r *http.Request) {
 	} else if size > 3000 {
 		size = 3000
 	}
-	tok := s.token()
+	tok := s.ensureToken()
 
 	var rawURL string
 	if song, err := ampapi.GetSongRespContext(r.Context(), sf, id, s.lang(r), tok); err == nil && len(song.Data) > 0 {
@@ -160,7 +160,7 @@ func (s *APIServer) handleLyrics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tok := s.token()
+	tok := s.ensureToken()
 	mut := s.mediaUserToken()
 
 	lrc, err := lyrics.GetContext(r.Context(), sf, id, lrcType, s.lang(r), format, tok, mut)

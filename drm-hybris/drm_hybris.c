@@ -100,7 +100,11 @@ void hybris_commit_thread_stack(void)
     ULONG_PTR lo = 0, hi = 0;
     GetCurrentThreadStackLimits(&lo, &hi);
     volatile char *p = (volatile char *)((uintptr_t)__builtin_frame_address(0) & ~(uintptr_t)0xfff);
-    volatile char *stop = (volatile char *)lo + 4 * 0x1000;
+    /* A thread whose runtime asked for a stack guarantee (Rust does: SetThreadStackGuarantee) keeps that many bytes at the
+     * bottom for its own overflow handler, and touching into them raises a real stack overflow. Stay above them. */
+    ULONG guarantee = 0;
+    SetThreadStackGuarantee(&guarantee);
+    volatile char *stop = (volatile char *)lo + guarantee + 4 * 0x1000;
     while (p - 0x1000 > stop) {
         p -= 0x1000;
         (void)*p;
@@ -829,6 +833,20 @@ extern const char *drm_lib_last_error(void);
 const char *hybris_last_error(void)
 {
     return drm_lib_last_error();
+}
+
+extern int aml_refresh_tokens_guarded(void);
+
+/* Shares the init lock, not the call lock: a renewal is two network requests and must not stall key opens or decryption.
+ * While a sign-in or init holds it there is nothing to renew. */
+int hybris_refresh_tokens(void)
+{
+    if (!g_hybris.initialized || !__atomic_load_n(&g_hybris.fairplay_inited, __ATOMIC_ACQUIRE)) return -1;
+    if (pthread_mutex_trylock(&g_fp_init_lock) != 0) return -1;
+    hybris_commit_thread_stack();
+    int rc = drm_lib_is_recovery_active() ? -1 : aml_refresh_tokens_guarded();
+    pthread_mutex_unlock(&g_fp_init_lock);
+    return rc;
 }
 
 /* ── URI-based context ───────────────────────────────────────────────────────*/

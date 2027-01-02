@@ -238,6 +238,9 @@ func (s *APIServer) handleCreatePlayback(w http.ResponseWriter, r *http.Request)
 		// This lets lossless work from the web-player session without any DRM file.
 		mut = s.musicUserToken()
 	}
+	if token == "" && mut != "" {
+		token = s.ensureToken()
+	}
 	if token == "" || mut == "" {
 		http.Error(w, "not authenticated — provide token+mediaUserToken in request body or configure them", http.StatusUnauthorized)
 		return
@@ -538,11 +541,12 @@ func (s *APIServer) handlePlaybackPrecache(w http.ResponseWriter, r *http.Reques
 	bgCtx, cancel := context.WithTimeout(s.shutdownCtx, 10*time.Minute) // shutdownCtx: from PR #1
 	go func() {
 		defer cancel()
-		defer s.alac.done(id)
 		pw, err := s.diskCache.BeginPut(sess.AssetID, qualifier)
 		if err != nil || pw == nil {
+			// Another writer has this file, which may be the download the player waits on: its gate is not ours to lift.
 			return
 		}
+		defer s.alac.done(id)
 		if err := s.pm.Stream(bgCtx, id, pipeline.KindAudio, s.alac.writer(bgCtx, id, pw)); err != nil {
 			pw.Discard()
 			return

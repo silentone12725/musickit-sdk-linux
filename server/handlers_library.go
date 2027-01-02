@@ -39,6 +39,16 @@ func (s *APIServer) resolveToken() (string, error) {
 	return t, nil
 }
 
+// ensureToken is the developer token, fetched from the web player on first need
+// so a UI does not have to supply one; "" when it cannot be fetched.
+func (s *APIServer) ensureToken() string {
+	t, err := s.resolveToken()
+	if err != nil {
+		log.Printf("[token] %v", err)
+	}
+	return t
+}
+
 // handleLibrarySync is deprecated — sync is now JS-driven via POST /api/v1/library/ingest.
 func (s *APIServer) handleLibrarySync(w http.ResponseWriter, _ *http.Request) {
 	http.Error(w, "use Settings → Library → Sync Now (JS-driven sync via /api/v1/library/ingest)", http.StatusGone)

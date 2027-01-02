@@ -96,6 +96,20 @@ When libvlc is not installed these routes return `503 libvlc not available` (the
 | POST | `/vlc/volume` | `{"volume": 0-100}` |
 | GET | `/vlc/time` | `{"posMs","lengthMs","state"}` |
 
+## EQ, spatial audio and radio
+
+| Method | Path | Description |
+|---|---|---|
+| GET / PUT / DELETE | `/eq` | The active and saved manual EQ; `?device=<key>` writes a device preset instead |
+| GET | `/eq/models`, `targets`, `bands`, `response`, `cache` | AutoEQ headphone list, target curves, bands, response curves and the progress of the background preset download (starts 2 minutes after the server; `MUSICKIT_AUTOEQ_WARM=0` turns it off) |
+| POST / GET | `/eq/apply`, `/eq/import`, `/eq/export` | Apply a headphone model; import or export EqualizerAPO text |
+| GET / PUT / DELETE | `/eq/devices`, `/eq/devices/{key}`, `/eq/devices/{key}/alias` | Per-output-device presets |
+| PUT | `/eq/output`, `/eq/output-settings`, `/eq/active` | Report the current output; turn per-device EQ on or off; bypass or restore |
+| GET / PUT | `/eq/backup` | Back up and restore the EQ |
+| GET / PUT | `/spatial` | Atmos rendering mode and output layout (`binaural`, `5.1`, `7.1`, `7.1.2`, `7.1.4`) |
+| GET / POST | `/cavern`, `/cavern/install` | Cavern state, and building CavernPipeServer from a pinned commit (or run `scripts/install-cavern.sh`) |
+| POST | `/radio/play` | `{"stationId"}`: play a live station in the in-process player; stop it with `/vlc/stop` |
+
 ## Metadata, artwork, lyrics
 
 | Method | Path | Description |
@@ -220,6 +234,43 @@ A job looks like:
 ```
 
 `phase` is one of `queued`, `resolving`, `downloading`, `tagging`, `moving`, `done`, `failed`, `cancelled`. `source` is `cache`, `playback` or `network`: where the bytes came from.
+
+## Pages
+
+Ready-made screens. Each returns `{kind, title, sections[], nextOffset?, total?}`; a section has `id, kind, title?, items[], hasMore` (`kind` is one of `hero shelf grid bricks list links banner`); an item has `id, kind, name, subtitle?, artwork?{url,width,height}` and more (see `sdk/pages`). In an artwork URL replace `{w}`, `{h}` and `{f}`. The developer token is fetched by the engine when none was supplied; `sf` picks the storefront, `Accept-Language` the language.
+
+| Route | Parameters | Sign-in |
+|---|---|---|
+| `GET /pages/home` | `limit` | yes |
+| `GET /pages/recommendation/{id}` | | yes |
+| `GET /pages/new`, `/pages/radio`, `/pages/genres` | | no |
+| `GET /pages/charts` | `genre`, `limit` | no |
+| `GET /pages/search/landing` | | no |
+| `GET /pages/search/suggestions` | `term` (answers `{terms, top}`) | no |
+| `GET /pages/search` | `term`, `scope=library`, `types`, `limit`, `offset` | library scope only |
+| `GET /pages/album/{id}`, `/pages/artist/{id}` | | no |
+| `GET /pages/playlist/{id}` | `pl.` catalog, `p.` library playlist, `l.` library album | library ids |
+| `GET /pages/room/{id}`, `/pages/music-video/{id}` | | no |
+| `GET /pages/library`, `/pages/library/{kind}` | `limit`, `offset`, `sort`; kind is `albums artists songs playlists music-videos` | yes |
+| `GET /pages/history` | | yes |
+
+## Account
+
+Actions on the signed-in listener's account. `kind` is one of `songs albums artists playlists music-videos`, or the same with `library-`.
+
+| Route | Body or parameters |
+|---|---|
+| `GET /account/rating` | `kind`, `id`; answers `{rating}`: 1 favourite, -1 suggest less, 0 neither |
+| `PUT /account/favorite` | `{"kind","id","on"}` |
+| `PUT /account/suggest-less` | `{"kind","id","on"}` |
+| `DELETE /account/library/{kind}/{id}` | |
+| `GET /account/playlists`, `/account/profile` | |
+| `POST /account/stations/{id}/next` | the next songs of a station |
+| `GET /account/uploaded-videos/{id}` | `maxHeight`; answers `{url}` (it expires: ask each time) |
+
+## A UI of your own
+
+`MUSICKIT_UI_DIR=<folder>` serves a folder of static files at `/ui/`, same-origin with the API; `examples/web-ui` is a minimal one. To sign in without a DRM build, hand over the tokens MusicKit JS holds: `POST /library/token` `{"musicUserToken","developerToken"}`. Never log either.
 
 ## Errors
 

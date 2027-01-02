@@ -25,15 +25,17 @@ import (
 // mockBackend is a configurable in-process DRMBackend for unit testing.
 // Zero value is safe to use; fields are set per-test as needed.
 type mockBackend struct {
-	mu          sync.Mutex
-	running     bool
-	startErr    error // error to return from Start
-	authErr     error // error to return from Authenticate
-	accountResp drm.AccountInfo
-	accountErr  error
-	m3u8URL     string
-	m3u8Err     error
-	events      chan drm.DRMEvent
+	mu           sync.Mutex
+	running      bool
+	startErr     error // error to return from Start
+	authErr      error // error to return from Authenticate
+	accountResp  drm.AccountInfo
+	accountErr   error
+	m3u8URL      string
+	m3u8Err      error
+	refreshCalls int
+	refreshErr   error
+	events       chan drm.DRMEvent
 
 	// emitOnStart is an optional list of DRMEvents to emit when Start is called.
 	emitOnStart  []drm.DRMEvent
@@ -115,15 +117,15 @@ func (b *mockBackend) GetAccount(ctx context.Context) (drm.AccountInfo, error) {
 	return info, err
 }
 
-func (b *mockBackend) GetProgressiveMVURL(_ context.Context, _ uint64) (string, string, error) {
-	return "", "", errors.New("mock: GetProgressiveMVURL not implemented")
-}
-
 func (b *mockBackend) DialCBCS(ctx context.Context) (net.Conn, error) {
 	return nil, errors.New("mock: DialCBCS not implemented")
 }
 
-func (b *mockBackend) DecryptItunSamples(_ context.Context, _ uint64, _ [][]byte) ([][]byte, error) {
+func (b *mockBackend) GetProgressiveMVURL(context.Context, uint64) (string, string, error) {
+	return "", "", errors.New("mock: GetProgressiveMVURL not implemented")
+}
+
+func (b *mockBackend) DecryptItunSamples(context.Context, uint64, [][]byte) ([][]byte, error) {
 	return nil, errors.New("mock: DecryptItunSamples not implemented")
 }
 

@@ -54,8 +54,10 @@ import (
 
 	"github.com/silentone12725/musickit-sdk-linux/sdk/appdir"
 	"github.com/silentone12725/musickit-sdk-linux/sdk/apple"
+	"github.com/silentone12725/musickit-sdk-linux/sdk/autoeq"
 	"github.com/silentone12725/musickit-sdk-linux/sdk/diskcache"
 	"github.com/silentone12725/musickit-sdk-linux/sdk/drm"
+	"github.com/silentone12725/musickit-sdk-linux/sdk/eqplay"
 	"github.com/silentone12725/musickit-sdk-linux/sdk/export"
 	"github.com/silentone12725/musickit-sdk-linux/sdk/fairplay"
 	"github.com/silentone12725/musickit-sdk-linux/sdk/library"
@@ -494,15 +496,16 @@ type APIServer struct {
 	eagerStart  bool   // launch the drm binary at Start() when a session exists
 	sessionDir  string // session/credential directory guarded by sessionLock
 	sessionLock *drm.SessionLock
-	backendName string              // configured backend name ("widevine")
-	scheduler   *prefetch.Scheduler // background cache-warming scheduler
-	diskCache   *diskcache.Cache    // per-track decrypted audio disk cache
-	alac        *alacGate           // parks background ALAC downloads while the player's track starts
-	libStore    *library.Store      // local library metadata cache (songs, playlists)
-	vlcPlayer   *vlc.Player         // nil when libvlc is not available
-	vlcGate     vlcGate             // session that currently owns vlcPlayer
-	identity    identityAPI         // device identity store and the token its changes need
-	vlcLoads    loadOrder           // keeps /vlc/load requests in arrival order
+	backendName string                        // configured backend name ("widevine")
+	scheduler   *prefetch.Scheduler           // background cache-warming scheduler
+	diskCache   *diskcache.Cache              // per-track decrypted audio disk cache
+	alac        *alacGate                     // parks background ALAC downloads while the player's track starts
+	libStore    *library.Store                // local library metadata cache (songs, playlists)
+	vlcPlayer   *vlc.Player                   // nil when libvlc is not available
+	vlcGate     vlcGate                       // session that currently owns vlcPlayer
+	vlcExact    atomic.Pointer[eqplay.Source] // the track playing through the exact EQ, if any
+	identity    identityAPI                   // device identity store and the token its changes need
+	vlcLoads    loadOrder                     // keeps /vlc/load requests in arrival order
 
 	tokenMu     sync.RWMutex
 	cachedToken string // bearer token cached from the most recent browser request
@@ -670,7 +673,8 @@ func NewAPIServer(port int, cfg ServerConfig) *APIServer {
 	}
 	s.pm = playback.NewWithProvider(apple.NewProviderWithCBCS(cbcsDialer, acctSource,
 		apple.WithALACMax(cfg.AlacMax),
-		apple.WithDeviceHLS(cfg.GetM3u8FromDevice, cfg.GetM3u8Mode == "all")))
+		apple.WithDeviceHLS(cfg.GetM3u8FromDevice, cfg.GetM3u8Mode == "all"),
+		apple.WithSpatial(spatialRenderer{})))
 	s.installReleaseHook()
 
 	// Prefetch scheduler — credentials are resolved lazily at Submit time
@@ -754,6 +758,7 @@ func NewAPIServer(port int, cfg ServerConfig) *APIServer {
 	// The VLC handlers read s.vlcPlayer per request, so registration order does not matter.
 	vlcStart := time.Now()
 	s.vlcPlayer, _ = vlc.New() // nil if libvlc unavailable
+	s.applySavedEQ()
 	vlcSetup := time.Since(vlcStart)
 
 	// Every route goes through the route table (registerRoutes), which records it
@@ -792,6 +797,18 @@ func (s *APIServer) Start() error {
 		s.dm.BeginService()
 	}
 	s.eagerStart = s.drmReady && s.session.HasSession()
+	// Fill this machine's AutoEQ preset cache in the background, a couple of minutes after start so playback is not competed with.
+	// Resumable and polite (one request at a time); MUSICKIT_AUTOEQ_WARM=0 turns it off.
+	if os.Getenv("MUSICKIT_AUTOEQ_WARM") != "0" {
+		go func() {
+			select {
+			case <-s.shutdownCtx.Done():
+				return
+			case <-time.After(2 * time.Minute):
+			}
+			autoeq.Warm(s.shutdownCtx, 750*time.Millisecond)
+		}()
+	}
 
 	l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", s.port))
 	if err == nil {
@@ -1028,6 +1045,24 @@ func (s *APIServer) mediaUserToken() string {
 		}
 	}
 	return ""
+}
+
+// renewedUserToken is a newer account token after Apple refused this one: the saved one if it has already changed, else
+// the FairPlay session is asked to renew it. Empty for a token the web player supplied: only it can renew that.
+func (s *APIServer) renewedUserToken(refused string) string {
+	if web, _ := s.webSessionTokens(); refused == "" || web != "" {
+		return ""
+	}
+	newer := func() string {
+		if t := s.mediaUserToken(); t != refused {
+			return t
+		}
+		return ""
+	}
+	if t := newer(); t != "" || s.dm == nil || !s.dm.RefreshTokens() {
+		return t
+	}
+	return newer()
 }
 
 // storefront returns the storefront identifier from the DRM session file.

@@ -21,7 +21,7 @@ func (s *APIServer) handleCatalogAlbum(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	tok := s.token()
+	tok := s.ensureToken()
 	album, err := ampapi.GetAlbumResp(sf, id, s.lang(r), tok)
 	if err != nil {
 		http.Error(w, "album fetch failed: "+err.Error(), http.StatusBadGateway)
@@ -35,7 +35,7 @@ func (s *APIServer) handleCatalogPlaylist(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
-	tok := s.token()
+	tok := s.ensureToken()
 	playlist, err := ampapi.GetPlaylistResp(sf, id, s.lang(r), tok)
 	if err != nil {
 		http.Error(w, "playlist fetch failed: "+err.Error(), http.StatusBadGateway)
@@ -49,7 +49,7 @@ func (s *APIServer) handleCatalogArtist(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	tok := s.token()
+	tok := s.ensureToken()
 	// Apple Music catalog API for artists.
 	req, err := http.NewRequestWithContext(r.Context(), "GET",
 		fmt.Sprintf("https://amp-api.music.apple.com/v1/catalog/%s/artists/%s", sf, id), nil)

@@ -2,6 +2,7 @@ package server
 
 import (
 	"net/http"
+	"os"
 	"sort"
 	"strings"
 )
@@ -68,6 +69,14 @@ func (s *APIServer) registerRoutes(t *routeTable, fontsDir string) {
 	s.registerCatalogRoutes(t)
 	s.registerRecommendationsRoutes(t)
 	s.registerVLCRoutes(t)
+	s.registerEQRoutes(t)
+	s.registerPageRoutes(t)
+	s.registerAccountRoutes(t)
+	// MUSICKIT_UI_DIR: a folder of static files served at /ui/, so a UI is
+	// same-origin with the API.
+	if dir := os.Getenv("MUSICKIT_UI_DIR"); dir != "" {
+		t.handle("/ui/", routeStatic, http.StripPrefix("/ui/", http.FileServer(http.Dir(dir))))
+	}
 }
 
 // routeInventoryEntry is one line of the checked-in route inventories.

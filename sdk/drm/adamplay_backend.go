@@ -55,6 +55,7 @@ const char *hybris_last_error(void);
 void *hybris_open_kd_ctx_from_uri(const char *adam, const char *uri, unsigned *epoch);
 int  hybris_backend_decrypt(void *ctx, unsigned epoch, uint8_t *data, uint32_t len);
 char *hybris_get_hls_url(const char *adam);
+int  hybris_refresh_tokens(void);
 
 // ── CGO bridge function pointers ────────────────────────────────────────────
 extern void adamplayBridgeAuth(char *ctype, char *buf, int size, void *ud);
@@ -145,6 +146,18 @@ func (b *adamplayBackend) enter(gen uint64) (leave func(), err error) {
 	}
 	b.active++
 	return b.leave, nil
+}
+
+// enterInit counts a FairPlay initialisation as a call inside the library, so Stop waits for it before drm_shutdown.
+// Unlike enter it works while the backend is still starting; it refuses once a stop has begun since epoch was read.
+func (b *adamplayBackend) enterInit(epoch uint64) (leave func(), ok bool) {
+	b.st.Lock()
+	defer b.st.Unlock()
+	if b.stopEpoch.Load() != epoch {
+		return nil, false
+	}
+	b.active++
+	return b.leave, true
 }
 
 func (b *adamplayBackend) leave() {
@@ -378,6 +391,12 @@ func (b *adamplayBackend) runHybrisInit(baseDir, lib64Dir, hybrisLinkerDir strin
 		return setupError("the FairPlay libraries are not installed (looked in %s); restart Adam to download them, or run scripts/fetch-fairplay-libs.sh", lib64Dir)
 	}
 
+	leave, ok := b.enterInit(epoch)
+	if !ok {
+		return errBackendStopped
+	}
+	defer leave()
+
 	cLinker := C.CString(hybrisLinkerDir)
 	cLib64 := C.CString(lib64Dir)
 	hiRet := C.hybris_backend_init(cLinker, cLib64, nil)
@@ -580,6 +599,11 @@ func (b *adamplayBackend) RetryFairPlay(mut string) {
 		log.Printf("[drm] RetryFairPlay: wrote web MUT to MUSIC_TOKEN (%d bytes)", len(mut))
 	}
 	lib64Dir := filepath.Join(filepath.Dir(baseDir), "rootfs", "system", "lib64")
+	leave, ok := b.enterInit(epoch)
+	if !ok {
+		return
+	}
+	defer leave()
 	cBase := C.CString(baseDir)
 	cLib64 := C.CString(lib64Dir)
 	cDevice := deviceInfoCString(baseDir)
@@ -657,6 +681,21 @@ func (b *adamplayBackend) GetM3U8(ctx context.Context, adamID uint64) (string, e
 	defer C.free(unsafe.Pointer(cURL))
 
 	return C.GoString(cURL), nil
+}
+
+// RefreshTokens fetches the account's tokens again from the signed-in session and rewrites MUSIC_TOKEN, without
+// signing in. The old file is kept when Apple gives none.
+func (b *adamplayBackend) RefreshTokens() error {
+	// Registered like any call into the library, so a stop or sign-out waits for it.
+	leave, err := b.enter(0)
+	if err != nil {
+		return err
+	}
+	defer leave()
+	if C.hybris_refresh_tokens() != 0 {
+		return errors.New("Apple gave no new token")
+	}
+	return nil
 }
 
 // SetAccountFallback registers the source GetAccount uses when there are no credential files.

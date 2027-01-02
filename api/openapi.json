@@ -2598,6 +2598,1990 @@
           }
         }
       }
+    },
+    "/api/v1/eq": {
+      "get": {
+        "summary": "Active EQ and the saved manual EQ",
+        "operationId": "getEQ",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      },
+      "put": {
+        "summary": "Save the EQ",
+        "operationId": "putEQ",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Device preset key; absent means the manual EQ"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EQSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      },
+      "delete": {
+        "summary": "Flatten the manual EQ or remove a device preset",
+        "operationId": "deleteEQ",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Device preset key; absent means the manual EQ"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/models": {
+      "get": {
+        "summary": "Search the AutoEQ headphone list",
+        "operationId": "searchEQModels",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "1-1000, default 100"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "502": {
+            "description": "autoeq.app unreachable"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/targets": {
+      "get": {
+        "summary": "AutoEQ target curves",
+        "operationId": "getEQTargets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "502": {
+            "description": "autoeq.app unreachable"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/cache": {
+      "get": {
+        "summary": "Progress of the background AutoEQ preset download",
+        "operationId": "getEQCache",
+        "description": "The download starts two minutes after the server; MUSICKIT_AUTOEQ_WARM=0 turns it off.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/bands": {
+      "get": {
+        "summary": "Parametric EQ bands for a headphone model",
+        "operationId": "getEQBands",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "default over-ear"
+          },
+          {
+            "name": "rig",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "502": {
+            "description": "autoeq.app unreachable"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/response": {
+      "get": {
+        "summary": "Frequency response curves for a headphone model",
+        "operationId": "getEQResponse",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "default over-ear"
+          },
+          {
+            "name": "rig",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "502": {
+            "description": "autoeq.app unreachable"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/apply": {
+      "post": {
+        "summary": "Fetch a model's bands and save them",
+        "operationId": "applyEQ",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Device preset key; absent means the manual EQ"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "form": {
+                    "type": "string"
+                  },
+                  "rig": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "source"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "502": {
+            "description": "autoeq.app unreachable"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/export": {
+      "get": {
+        "summary": "Export as EqualizerAPO text",
+        "operationId": "exportEQ",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Device preset key; absent means the manual EQ"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {}
+            }
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/import": {
+      "post": {
+        "summary": "Import EqualizerAPO text",
+        "operationId": "importEQ",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Device preset key; absent means the manual EQ"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/devices": {
+      "get": {
+        "summary": "Device presets and the current output",
+        "operationId": "getEQDevices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/devices/{key}": {
+      "get": {
+        "summary": "One device preset",
+        "operationId": "getEQDevice",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      },
+      "put": {
+        "summary": "Save a device preset",
+        "operationId": "putEQDevice",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EQSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      },
+      "delete": {
+        "summary": "Remove a device preset",
+        "operationId": "deleteEQDevice",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/devices/{key}/alias": {
+      "put": {
+        "summary": "Rename a device",
+        "operationId": "putEQDeviceAlias",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "alias": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/output-settings": {
+      "put": {
+        "summary": "Turn per-device EQ on or off and pick the fallback",
+        "operationId": "putEQOutputSettings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "fallback": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/output": {
+      "put": {
+        "summary": "Report the current system output",
+        "operationId": "putEQOutput",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/backup": {
+      "get": {
+        "summary": "Manual EQ and device presets for a backup",
+        "operationId": "getEQBackup",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      },
+      "put": {
+        "summary": "Restore a backup",
+        "operationId": "putEQBackup",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "manual": {
+                    "$ref": "#/components/schemas/EQSettings"
+                  },
+                  "devices": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/eq/active": {
+      "put": {
+        "summary": "Bypass or restore the active EQ",
+        "operationId": "putEQActive",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "bypass",
+                      "restore"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        },
+        "tags": [
+          "EQ"
+        ]
+      }
+    },
+    "/api/v1/spatial": {
+      "get": {
+        "summary": "Atmos rendering mode and output layout",
+        "operationId": "getSpatial",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "Spatial"
+        ]
+      },
+      "put": {
+        "summary": "Choose the output layout",
+        "operationId": "putSpatial",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "layout": {
+                    "type": "string",
+                    "enum": [
+                      "binaural",
+                      "5.1",
+                      "7.1",
+                      "7.1.2",
+                      "7.1.4"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        },
+        "tags": [
+          "Spatial"
+        ]
+      }
+    },
+    "/api/v1/cavern": {
+      "get": {
+        "summary": "Cavern installation state",
+        "operationId": "getCavern",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "tags": [
+          "Spatial"
+        ]
+      }
+    },
+    "/api/v1/cavern/install": {
+      "post": {
+        "summary": "Build and install CavernPipeServer",
+        "operationId": "installCavern",
+        "responses": {
+          "202": {
+            "description": "Install started",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "An install is already running"
+          },
+          "501": {
+            "description": "Not available on Windows"
+          }
+        },
+        "tags": [
+          "Spatial"
+        ]
+      }
+    },
+    "/api/v1/radio/play": {
+      "post": {
+        "summary": "Play a live radio station in the in-process VLC player",
+        "operationId": "playRadio",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stationId": {
+                    "type": "string"
+                  },
+                  "stationHash": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string"
+                  },
+                  "mediaUserToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "stationId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "No developer token"
+          },
+          "409": {
+            "description": "Superseded by a newer load"
+          },
+          "502": {
+            "description": "Apple or station error"
+          },
+          "503": {
+            "description": "libvlc not available"
+          }
+        },
+        "tags": [
+          "VLC"
+        ]
+      }
+    },
+    "/api/v1/pages/home": {
+      "get": {
+        "summary": "Listen Now",
+        "operationId": "getPagesHome",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/recommendation/{id}": {
+      "get": {
+        "summary": "One recommendation in full",
+        "operationId": "getPagesRecommendationItem",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/new": {
+      "get": {
+        "summary": "New (editorial)",
+        "operationId": "getPagesNew",
+        "parameters": [
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/radio": {
+      "get": {
+        "summary": "Radio tab",
+        "operationId": "getPagesRadio",
+        "parameters": [
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/charts": {
+      "get": {
+        "summary": "Charts",
+        "operationId": "getPagesCharts",
+        "parameters": [
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/genres": {
+      "get": {
+        "summary": "Genre tiles",
+        "operationId": "getPagesGenres",
+        "parameters": [
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/search": {
+      "get": {
+        "summary": "Search results",
+        "operationId": "getPagesSearch",
+        "parameters": [
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          },
+          {
+            "name": "term",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "library: search the user's library (sign-in)"
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/search/landing": {
+      "get": {
+        "summary": "Browse categories",
+        "operationId": "getPagesSearchLanding",
+        "parameters": [
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/search/suggestions": {
+      "get": {
+        "summary": "Search as you type",
+        "operationId": "getPagesSearchSuggestions",
+        "parameters": [
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          },
+          {
+            "name": "term",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{terms:[{term,display}], top:[items]}"
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/album/{id}": {
+      "get": {
+        "summary": "Album with tracks",
+        "operationId": "getPagesAlbumItem",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/artist/{id}": {
+      "get": {
+        "summary": "Artist and shelves",
+        "operationId": "getPagesArtistItem",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/playlist/{id}": {
+      "get": {
+        "summary": "Catalog (pl.), library playlist (p.) or library album (l.)",
+        "operationId": "getPagesPlaylistItem",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/room/{id}": {
+      "get": {
+        "summary": "The full list behind a shelf",
+        "operationId": "getPagesRoomItem",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/music-video/{id}": {
+      "get": {
+        "summary": "Music video and related",
+        "operationId": "getPagesMusicVideoItem",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sf",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Storefront; default: the signed-in one, else us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/library": {
+      "get": {
+        "summary": "Recently added",
+        "operationId": "getPagesLibrary",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/library/{kind}": {
+      "get": {
+        "summary": "albums, artists, songs, playlists or music-videos",
+        "operationId": "getPagesLibraryItem",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/pages/history": {
+      "get": {
+        "summary": "Heavy rotation and recently played",
+        "operationId": "getPagesHistory",
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "401": {
+            "description": "Sign-in needed or token rejected"
+          },
+          "502": {
+            "description": "Apple request failed"
+          }
+        },
+        "tags": [
+          "Pages"
+        ]
+      }
+    },
+    "/api/v1/account/rating": {
+      "get": {
+        "summary": "The listener's rating: 1 favourite, -1 suggest less, 0 neither",
+        "operationId": "getAccountRating",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Sign-in needed"
+          },
+          "502": {
+            "description": "Apple did not accept the request"
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/account/favorite": {
+      "put": {
+        "summary": "Add or remove a favourite",
+        "operationId": "putAccountFavorite",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "id",
+                  "on"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Sign-in needed"
+          },
+          "502": {
+            "description": "Apple did not accept the request"
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/account/suggest-less": {
+      "put": {
+        "summary": "Set or remove Suggest Less",
+        "operationId": "putAccountSuggestLess",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "id",
+                  "on"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Sign-in needed"
+          },
+          "502": {
+            "description": "Apple did not accept the request"
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/account/library/{kind}/{id}": {
+      "delete": {
+        "summary": "Delete from the library",
+        "operationId": "deleteAccountLibrary",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Sign-in needed"
+          },
+          "502": {
+            "description": "Apple did not accept the request"
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/account/playlists": {
+      "get": {
+        "summary": "The listener's playlists",
+        "operationId": "getAccountPlaylists",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Sign-in needed"
+          },
+          "502": {
+            "description": "Apple did not accept the request"
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/account/profile": {
+      "get": {
+        "summary": "Profile name",
+        "operationId": "getAccountProfile",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Sign-in needed"
+          },
+          "502": {
+            "description": "Apple did not accept the request"
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/account/stations/{id}/next": {
+      "post": {
+        "summary": "The next songs of a station",
+        "operationId": "postAccountStationsNext",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Sign-in needed"
+          },
+          "502": {
+            "description": "Apple did not accept the request"
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/account/uploaded-videos/{id}": {
+      "get": {
+        "summary": "The file address of an uploaded video",
+        "operationId": "getAccountUploadedVideos",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxHeight",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Sign-in needed"
+          },
+          "502": {
+            "description": "Apple did not accept the request"
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
     }
   },
   "components": {
@@ -3371,6 +5355,149 @@
             "type": "string"
           }
         }
+      },
+      "EQSettings": {
+        "type": "object",
+        "properties": {
+          "preamp": {
+            "type": "number"
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "PK",
+                    "LSC",
+                    "HSC"
+                  ]
+                },
+                "freq": {
+                  "type": "number"
+                },
+                "gain": {
+                  "type": "number"
+                },
+                "q": {
+                  "type": "number"
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "hero",
+                    "shelf",
+                    "grid",
+                    "bricks",
+                    "list",
+                    "links",
+                    "banner"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "subtitle": {
+                  "type": "string"
+                },
+                "display": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "subtitle": {
+                        "type": "string"
+                      },
+                      "artwork": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "type": "integer"
+                          },
+                          "height": {
+                            "type": "integer"
+                          },
+                          "bgColor": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "explicit": {
+                        "type": "boolean"
+                      },
+                      "durationMs": {
+                        "type": "integer"
+                      },
+                      "catalogId": {
+                        "type": "string"
+                      },
+                      "detail": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                },
+                "nextOffset": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "nextOffset": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
       }
     }
   },
@@ -3407,6 +5534,12 @@
     },
     {
       "name": "Debug"
+    },
+    {
+      "name": "Pages"
+    },
+    {
+      "name": "Account"
     }
   ]
 }

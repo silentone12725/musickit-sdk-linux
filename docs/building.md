@@ -4,7 +4,7 @@
 
 | Need | For |
 |---|---|
-| Go 1.25+ | all Go modules |
+| Go 1.26+ | all Go modules |
 | gcc and make | `drm/` |
 | OpenSSL development files (and libcurl on Linux) | `drm/` |
 | libvlc development files | `sdk/vlc` (in-process playback) |
